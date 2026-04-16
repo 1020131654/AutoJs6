@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图色特征提取工具</title>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header class="toolbar">
+    <label class="file-input">
+        <span>加载截图</span>
+        <input id="imageInput" type="file" accept="image/*"/>
+    </label>
+    <button id="captureBtn" type="button">设备/模拟器截图</button>
+    <button id="undoBtn" type="button">撤销轨迹</button>
+    <button id="clearBtn" type="button">清空轨迹</button>
+    <button id="regionModeBtn" type="button">区域框选模式</button>
+    <button id="clearRegionBtn" type="button">清空区域</button>
+    <button id="copyJsonBtn" type="button">复制 JSON</button>
+    <button id="copyScriptBtn" type="button">复制脚本片段</button>
+    <button id="copyQmBtn" type="button">复制按键精灵数据</button>
+    <button id="copyQmCallBtn" type="button">复制按键精灵调用</button>
+    <label class="threshold-wrap">
+        <span>阈值</span>
+        <input id="thresholdInput" type="number" min="0" max="255" value="16"/>
+    </label>
+</header>
+
+<main class="workspace">
+    <section class="canvas-wrap" id="canvasWrap">
+        <canvas id="imageCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+        <div id="placeholder" class="placeholder">请先加载截图，然后按住拖拽绘制采样轨迹</div>
+    </section>
+
+    <aside class="panel">
+        <h2>特征数据</h2>
+        <div id="meta" class="meta">未加载图片</div>
+        <textarea id="jsonOutput" readonly></textarea>
+        <textarea id="scriptOutput" readonly></textarea>
+        <textarea id="qmOutput" readonly></textarea>
+        <textarea id="qmCallOutput" readonly></textarea>
+    </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

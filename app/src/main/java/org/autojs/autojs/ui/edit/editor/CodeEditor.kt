@@ -152,6 +152,23 @@ class CodeEditor : HVScrollView {
 
     private var mJsBeautifier = JsBeautifier(this)
     private var mScaleGestureDetectorForChangeTextSize = ScaleGestureDetector(context, simpleOnScaleGestureListener)
+    private var mScaleGestureDetectorForScaleView = ScaleGestureDetector(context, object : SimpleOnScaleGestureListener() {
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+            codeEditText.pivotX = 0f
+            codeEditText.pivotY = 0f
+            return true
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            val nextScale = (mCurrentViewScale * detector.scaleFactor).coerceIn(mMinViewScale, mMaxViewScale)
+            if (nextScale != mCurrentViewScale) {
+                mCurrentViewScale = nextScale
+                codeEditText.scaleX = nextScale
+                codeEditText.scaleY = nextScale
+            }
+            return true
+        }
+    })
     private var mScaleGestureDetector: ScaleGestureDetector? = null
     private var mProcessDialog: MaterialDialog? = null
     private var mReplacement: CharSequence = ""
@@ -159,6 +176,10 @@ class CodeEditor : HVScrollView {
     private var mMatcher: Matcher? = null
     private var mFoundIndex = -1
     private var mLastScaleFactor = 1.0
+    private var mCurrentViewScale = 1.0f
+
+    private val mMinViewScale = 0.75f
+    private val mMaxViewScale = 2.0f
 
     private val mUiHandler = Handler(Looper.getMainLooper())
 
@@ -301,15 +322,24 @@ class CodeEditor : HVScrollView {
         }
         when (niceKey) {
             key(R.string.key_editor_pinch_to_zoom_change_text_size) -> {
+                resetScaleViewIfNeeded()
                 mScaleGestureDetector = mScaleGestureDetectorForChangeTextSize
             }
             key(R.string.key_editor_pinch_to_zoom_scale_view) -> {
-                // TODO by SuperMonster003 on Oct 17, 2022.
+                mScaleGestureDetector = mScaleGestureDetectorForScaleView
             }
             key(R.string.key_editor_pinch_to_zoom_disable) -> {
+                resetScaleViewIfNeeded()
                 mScaleGestureDetector = null
             }
         }
+    }
+
+    private fun resetScaleViewIfNeeded() {
+        if (mCurrentViewScale == 1.0f) return
+        mCurrentViewScale = 1.0f
+        codeEditText.scaleX = 1.0f
+        codeEditText.scaleY = 1.0f
     }
 
     @SuppressLint("ClickableViewAccessibility")

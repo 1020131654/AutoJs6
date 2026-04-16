@@ -60,6 +60,7 @@ object PaddleOcrPluginHost {
 
     private val externalServiceFlag = runCatching { ServiceInfo::class.java.getField("FLAG_EXTERNAL_SERVICE").getInt(null) }.getOrNull() ?: 0
     private val bindExternalServiceFlag = runCatching { Context::class.java.getField("BIND_EXTERNAL_SERVICE").getInt(null) }.getOrNull() ?: 0
+    private val ioScope = CoroutineScope(Dispatchers.IO)
     private val poolHandler = Handler(Looper.getMainLooper())
     private val poolLock = Any()
     private val connectionPool = LinkedHashMap<ComponentName, PooledConnection>()
@@ -193,7 +194,7 @@ object PaddleOcrPluginHost {
         val readFd = pipe[0]
         val writeFd = pipe[1]
 
-        CoroutineScope(Dispatchers.IO).launch {
+        ioScope.launch {
             runCatching {
                 ParcelFileDescriptor.AutoCloseOutputStream(writeFd).use { out ->
                     require(bmp.compress(format, quality, out)) { "Failed to encode bitmap" }
@@ -257,7 +258,7 @@ object PaddleOcrPluginHost {
             bmp.recycle()
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
+        ioScope.launch {
             runCatching {
                 ParcelFileDescriptor.AutoCloseOutputStream(writeFd).use { out ->
                     out.write(raw, 0, size)

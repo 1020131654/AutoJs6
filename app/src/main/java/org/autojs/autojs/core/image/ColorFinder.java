@@ -60,7 +60,7 @@ public class ColorFinder {
         Point point = matOfPoint.toArray()[0];
         if (rect != null) {
             point.x = mScreenMetrics.scaleX((int) (point.x + rect.x));
-            point.y = mScreenMetrics.scaleX((int) (point.y + rect.y));
+            point.y = mScreenMetrics.scaleY((int) (point.y + rect.y));
         }
         OpenCVHelper.release(matOfPoint);
         return point;
@@ -78,7 +78,7 @@ public class ColorFinder {
         if (rect != null) {
             for (Point point : points) {
                 point.x = mScreenMetrics.scaleX((int) (point.x + rect.x));
-                point.y = mScreenMetrics.scaleX((int) (point.y + rect.y));
+                point.y = mScreenMetrics.scaleY((int) (point.y + rect.y));
             }
         }
         return points;
@@ -115,7 +115,6 @@ public class ColorFinder {
     @ScriptInterface
     public Point findPointByColors(ImageWrapper image, int firstColor, int threshold, Rect rect, int[] points) {
         Point[] firstPoints = findPointsByColor(image, firstColor, threshold, rect);
-        image.shoot();
         return Arrays.stream(firstPoints)
                 .filter(Objects::nonNull)
                 .filter(firstPoint -> checksPath(image, firstPoint, threshold, points))
@@ -126,7 +125,6 @@ public class ColorFinder {
     @ScriptInterface
     public Point[] findPointsByColors(ImageWrapper image, int firstColor, int threshold, Rect rect, int[] points) {
         Point[] firstPoints = findPointsByColor(image, firstColor, threshold, rect);
-        image.shoot();
         return Arrays.stream(firstPoints)
                 .filter(Objects::nonNull)
                 .filter(firstPoint -> checksPath(image, firstPoint, threshold, points))

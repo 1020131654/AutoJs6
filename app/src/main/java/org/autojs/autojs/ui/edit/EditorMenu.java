@@ -12,7 +12,6 @@ import androidx.annotation.Nullable;
 import com.afollestad.materialdialogs.MaterialDialog;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import kotlin.Unit;
-import org.autojs.autojs.core.pref.Language;
 import org.autojs.autojs.core.pref.Pref;
 import org.autojs.autojs.model.indices.AndroidClass;
 import org.autojs.autojs.model.indices.ClassSearchingItem;
@@ -324,18 +323,7 @@ public class EditorMenu {
 
         DialogUtils.choiceWidgetThemeColor(builder);
 
-        // TODO by SuperMonster003 on Oct 17, 2022.
-        //  ! Implementation for "scale view".
-        //  ! zh-CN: 实现 "scale view".
-        makeEditorPinchToZoomScaleViewUnderDev(builder, itemKeys.indexOf(key(R.string.key_editor_pinch_to_zoom_scale_view)));
-    }
-
-    private void makeEditorPinchToZoomScaleViewUnderDev(MaterialDialog.Builder builder, int i) {
-        builder.itemsDisabledIndices(i);
-        MaterialDialog built = builder.build();
-        assert built.getItems() != null;
-        built.getItems().set(i, built.getItems().get(i) + " (" + builder.getContext().getString(R.string.text_under_development).toLowerCase(Language.getPrefLanguage().getLocale()) + ")");
-        built.show();
+        builder.show();
     }
 
     private void startSymbolsSettingsActivity() {

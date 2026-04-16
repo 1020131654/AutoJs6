@@ -60,7 +60,6 @@ dependencies /* Unclassified */ {
 
     // Android supports
     implementation(libs.cardview)
-    implementation(libs.multidex)
 
     // Material Components
     implementation(libs.material)

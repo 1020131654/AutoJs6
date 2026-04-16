@@ -1,6 +1,7 @@
 package org.autojs.autojs.core.image;
 
 import android.util.TimingLogger;
+import android.util.Log;
 
 import org.autojs.autojs.core.opencv.OpenCVHelper;
 import org.autojs.autojs.util.MathUtils;
@@ -138,14 +139,17 @@ public class TemplateMatching {
         int limit = options.getLimit();
         boolean useTransparentMask = options.getUseTransparentMask();
 
-        TimingLogger logger = new TimingLogger(LOG_TAG, "fast_tm");
+        boolean enableTimingLog = Log.isLoggable(LOG_TAG, Log.DEBUG);
+        TimingLogger logger = enableTimingLog ? new TimingLogger(LOG_TAG, "fast_tm") : null;
 
         int selectPyramidLevel = maxLevel;
 
         if (selectPyramidLevel == MAX_LEVEL_AUTO) {
             // 自动选取金字塔层数
             selectPyramidLevel = selectPyramidLevel(img, template);
-            logger.addSplit("selectPyramidLevel:" + selectPyramidLevel);
+            if (logger != null) {
+                logger.addSplit("selectPyramidLevel:" + selectPyramidLevel);
+            }
         }
         // 保存每一轮匹配到模板图片在原图片的位置
         List<Match> finalMatchResult = new ArrayList<>();
@@ -185,7 +189,9 @@ public class TemplateMatching {
             releaseIfNeeded(currentTemplate, template);
             OpenCVHelper.release(transparentMask);
 
-            logger.addSplit("level:" + level + ", result:" + previousMatchResult);
+            if (logger != null) {
+                logger.addSplit("level:" + level + ", result:" + previousMatchResult);
+            }
 
             // 把满足强阈值的点找出来, 加到最终结果列表
             if (!currentMatchResult.isEmpty()) {
@@ -206,8 +212,10 @@ public class TemplateMatching {
             isFirstMatching = false;
             previousMatchResult = currentMatchResult;
         }
-        logger.addSplit("result:" + finalMatchResult);
-        logger.dumpToLog();
+        if (logger != null) {
+            logger.addSplit("result:" + finalMatchResult);
+            logger.dumpToLog();
+        }
         return finalMatchResult;
     }
 

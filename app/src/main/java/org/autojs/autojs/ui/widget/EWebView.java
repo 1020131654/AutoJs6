@@ -7,9 +7,12 @@ import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.util.AttributeSet;
+import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -34,10 +37,13 @@ import java.util.concurrent.TimeUnit;
 public class EWebView extends FrameLayout implements SwipeRefreshLayout.OnRefreshListener, OnActivityResultDelegate {
 
     private static final List<String> IMAGE_TYPES = Arrays.asList("png", "jpg", "bmp");
+    private static final String ONLINE_DOCS_HOST = "docs.autojs6.com";
+    private static final String LOCAL_DOCS_URL = "file:///android_asset/docs/index.html";
 
     private NestedWebView mWebView;
     private ProgressBar mProgressBar;
     private SwipeRefreshLayout mSwipeRefreshLayout;
+    private boolean mLocalDocsFallbackTried = false;
 
     public EWebView(Context context) {
         super(context);
@@ -169,11 +175,32 @@ public class EWebView extends FrameLayout implements SwipeRefreshLayout.OnRefres
 
     protected class MyWebViewClient extends WebViewClient {
 
+        private boolean tryFallbackToLocalDocs(WebView view, String failingUrl) {
+            if (mLocalDocsFallbackTried || failingUrl == null) {
+                return false;
+            }
+            Uri uri = Uri.parse(failingUrl);
+            String host = uri.getHost();
+            if (host == null || !ONLINE_DOCS_HOST.equalsIgnoreCase(host)) {
+                return false;
+            }
+            String scheme = uri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+                return false;
+            }
+            mLocalDocsFallbackTried = true;
+            view.loadUrl(LOCAL_DOCS_URL);
+            return true;
+        }
+
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             super.onPageStarted(view, url, favicon);
             mProgressBar.setProgress(0);
             mProgressBar.setVisibility(VISIBLE);
+            if (url == null || !url.startsWith("file:///android_asset/docs/")) {
+                mLocalDocsFallbackTried = false;
+            }
         }
 
         @Override
@@ -201,6 +228,32 @@ public class EWebView extends FrameLayout implements SwipeRefreshLayout.OnRefres
                 return IntentUtils.startSafely(Intent.createChooser(intent, getResources().getString(R.string.text_open_with)), getContext());
             }
             return true;
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request != null && request.isForMainFrame() && tryFallbackToLocalDocs(view, request.getUrl().toString())) {
+                return;
+            }
+            super.onReceivedError(view, request, error);
+        }
+
+        @Override
+        public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+            if (tryFallbackToLocalDocs(view, failingUrl)) {
+                return;
+            }
+            super.onReceivedError(view, errorCode, description, failingUrl);
+        }
+
+        @Override
+        public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+            String url = error != null ? error.getUrl() : null;
+            if (tryFallbackToLocalDocs(view, url)) {
+                handler.cancel();
+                return;
+            }
+            super.onReceivedSslError(view, handler, error);
         }
 
     }

@@ -179,7 +179,7 @@ class Ocr(private val scriptRuntime: ScriptRuntime) : Augmentable(scriptRuntime)
                         val rect = AugmentableImages.buildRegion(scriptRuntime, arrayOf(img, region))
                         results = resultsHandler(results, rect)
                     }
-                    if (shouldShoot) img.shoot()
+                    if (shouldShoot) image.shoot()
                     results
                 }
             }
